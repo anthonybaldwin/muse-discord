@@ -1,0 +1,12 @@
+tmp/
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/
+*.db*
+.env
+config.local.yaml

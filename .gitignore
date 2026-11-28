@@ -1,0 +1,23 @@
+# Reference clones & scratch
+tmp/
+
+# Python virtualenvs & build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local runtime state & secrets
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+config.local.yaml

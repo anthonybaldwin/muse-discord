@@ -1,0 +1,99 @@
+# muse-discord Configuration
+# Mounted at /data/config.yaml (or pointed to by MUSE_DISCORD_CONFIG).
+# Changes to channel rules, Home channel, and allowlists hot-reload automatically!
+
+discord:
+  # Optional: scope slash commands & message handling to a single server (fast guild command sync)
+  guild_id: "REPLACE_WITH_DISCORD_GUILD_ID"
+
+  # Operator allowlist (numeric Discord user IDs). Fail-closed when empty.
+  allowed_users:
+    - "REPLACE_WITH_YOUR_DISCORD_USER_ID"
+
+  # Optional channel allowlist / blocklist (IDs or names; child threads & forum posts inherit)
+  allowed_channels: []
+  ignored_channels: []
+
+  # ---------------------------------------------------------------------------
+  # HOME CHANNEL -> Main Muse Chat (session_id = None)
+  # ---------------------------------------------------------------------------
+  # Direct messages here share Muse's primary conversation with the Muse phone/web app.
+  # Threads created inside the Home channel still open isolated side chats!
+  home_channel_id: "REPLACE_WITH_MUSE_HOME_CHANNEL_ID"
+  home_rule:
+    trigger: free_response          # No @mention required in Home
+    threading: none                 # Continuous inline chat (no auto-threads)
+    reply_type: text                # text | voice | text_and_voice
+    reply_to_mode: first            # first | all | off
+    streaming: true
+    reactions: true
+    mirror_external_messages: true  # Show messages sent from the Muse phone app/gadgets
+
+  # ---------------------------------------------------------------------------
+  # GLOBAL DEFAULTS (for any non-Home side channel, thread, or Forum)
+  # ---------------------------------------------------------------------------
+  defaults:
+    trigger: mention                # mention | free_response | ignore
+    threading: auto_thread          # auto_thread | none (set `none` for global no-threads mode!)
+    thread_require_mention: false   # Once in a thread/forum post, reply without @mention
+    auto_archive_minutes: 1440      # 60 | 1440 | 4320 | 10080
+    reply_type: text                # text | voice | text_and_voice
+    reply_to_mode: first            # first | all | off
+    streaming: true
+    reactions: true
+    history_backfill: 25
+
+  # Set true if free_response text channels should ALSO spawn a thread per top-level message
+  # (unless overridden per channel below).
+  free_response_auto_thread: false
+
+  # ---------------------------------------------------------------------------
+  # PER-CHANNEL RULES & REPLY TYPES (by Channel ID, Forum ID, or channel name)
+  # Note: ForumChannel and TextChannel rules automatically inherit onto their
+  # child posts and threads unless a specific thread ID overrides them.
+  # ---------------------------------------------------------------------------
+  channels:
+    # Example 1: Dedicated Muse Forum channel — every new forum post is an isolated
+    # Muse side chat where Muse replies automatically without needing @mention!
+    "REPLACE_WITH_MUSE_FORUM_CHANNEL_ID":
+      trigger: free_response
+      thread_require_mention: false
+      streaming: true
+      reactions: true
+
+    # Example 2: Quick side-chat text channel with NO threads (always inline)
+    # "123456789012345678":
+    #   trigger: free_response
+    #   threading: none
+    #   reply_to_mode: first
+
+    # Example 3: Shared channel where @mention spawns a side-chat thread
+    # "234567890123456789":
+    #   trigger: mention
+    #   threading: auto_thread
+
+    # Example 4: Voice-note channel where Muse answers with native Discord voice messages!
+    # "345678901234567890":
+    #   trigger: free_response
+    #   threading: none
+    #   reply_type: text_and_voice
+
+    # Example 5: Muted channel
+    # "456789012345678901":
+    #   trigger: ignore
+
+naming:
+  # Pull the persona name you gave your Muse (`GET /api/gadget/me`) onto the bot's guild nickname
+  sync_bot_nickname: true
+  sync_bot_avatar: false
+
+  # When you rename a thread/post in Discord:
+  # - quiet_push: immediately informs the Muse side chat in the background (without posting noise in Discord)
+  # - next_message: includes `[Thread title updated in Discord: "..."]` on your next message
+  # - off: disables Discord -> Muse rename sync
+  discord_rename_sync: quiet_push
+
+  # Allow Muse to set/update Discord thread titles via `discord.rename_thread`
+  muse_can_rename_threads: true
+  # Prevent Muse auto-titling from overwriting a thread name you manually set in Discord
+  protect_manual_thread_names: true

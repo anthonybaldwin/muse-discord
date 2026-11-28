@@ -1,0 +1,50 @@
+services:
+  muse-discord:
+    image: ${MUSE_DISCORD_IMAGE:-ghcr.io/anthonybaldwin/muse-discord:latest}
+    container_name: muse-discord
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0700,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: ${MUSE_DISCORD_MEM_LIMIT:-256m}
+    environment:
+      TZ: ${TZ:-UTC}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_ALLOWED_USERS: ${DISCORD_ALLOWED_USERS:-}
+      DISCORD_HOME_CHANNEL_ID: ${DISCORD_HOME_CHANNEL_ID:-}
+      MUSE_DISCORD_CONFIG: /data/config.yaml
+    secrets:
+      - DISCORD_TOKEN
+      - MUSEGADGET_SDK_TOKEN
+    volumes:
+      - ./data:/data
+    networks:
+      - muse-net
+    healthcheck:
+      test: ["CMD", "/opt/venv/bin/muse-discord", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: "3"
+
+secrets:
+  DISCORD_TOKEN:
+    file: ${SECRETS_DIR:-./secrets}/DISCORD_TOKEN
+  MUSEGADGET_SDK_TOKEN:
+    file: ${SECRETS_DIR:-./secrets}/MUSEGADGET_SDK_TOKEN
+
+networks:
+  muse-net:
+    driver: bridge

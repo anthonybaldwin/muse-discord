@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse-discord"
+version = "0.1.0"
+description = "Hermes-style Discord bridge for Meta Muse via muse-gadget-sdk"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "discord.py>=2.4,<3",
+    "PyYAML>=6.0,<7",
+    "Pillow>=10.0,<12",
+    "musegadget @ git+https://github.com/facebookincubator/muse-gadget-sdk.git#subdirectory=linux",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[project.scripts]
+muse-discord = "muse_discord.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
